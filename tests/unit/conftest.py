@@ -58,6 +58,16 @@ LDAP_PROVIDER_DATA = LdapProviderData(
     bind_password_secret="secret-id",
     auth_method="simple",
     starttls=True,
+    schema="rfc2307",
+    read_only=True,
+    user_filter="(accountStatus=active)",
+    user_search_bases=["dc=glauth,dc=com"],
+    user_object_class="posixAccount",
+    user_name="uid",
+    group_search_bases=["dc=glauth,dc=com"],
+    group_object_class="posixGroup",
+    group_name="cn",
+    group_member="memberUid",
 )
 LDAPS_PROVIDER_DATA = LdapProviderData(
     urls=["ldap://ldap.glauth.com"],
@@ -68,6 +78,16 @@ LDAPS_PROVIDER_DATA = LdapProviderData(
     bind_password_secret="secret-id",
     auth_method="simple",
     starttls=True,
+    schema="rfc2307",
+    read_only=True,
+    user_filter="(accountStatus=active)",
+    user_search_bases=["dc=glauth,dc=com"],
+    user_object_class="posixAccount",
+    user_name="uid",
+    group_search_bases=["dc=glauth,dc=com"],
+    group_object_class="posixGroup",
+    group_name="cn",
+    group_member="memberUid",
 )
 
 LDAP_AUXILIARY_APP = "glauth-utils"

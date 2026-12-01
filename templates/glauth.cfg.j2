@@ -13,12 +13,12 @@ structuredlog = true
   listen = "0.0.0.0:3894"
   key = "{{ starttls.tls_key|default("/etc/ssl/private/glauth.key", true) }}"
   cert = "{{ starttls.tls_cert|default("/usr/local/share/ca-certificates/glauth.crt", true) }}"
-  
 
-{% if ldap_server %}
+
+{% if ldap_servers and ldap_servers.ldap_server %}
 [[backends]]
   datastore = "ldap"
-  servers = {{ ldap_server.ldap_server.urls | list }}
+  servers = {{ ldap_servers.ldap_server.urls | tojson }}
 {% endif %}
 
 {%- if database %}
