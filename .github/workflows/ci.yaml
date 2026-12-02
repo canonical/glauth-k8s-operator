@@ -9,12 +9,14 @@ on:
      - "release-**"
      - "track/**"
      paths-ignore:
-     - "terraform/**"
+     - \"terraform/**\"
+     - \"openspec/**\"
    pull_request:
      branches:
      - "*"
      paths-ignore:
-     - "terraform/**"
+     - \"terraform/**\"
+     - \"openspec/**\"
 
 jobs:
   tests:
