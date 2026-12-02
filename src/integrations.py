@@ -155,7 +155,7 @@ class LdapIntegration:
         if ldap_config and ldap_config.ldap_server is not None:
             server = ldap_config.ldap_server
             return {
-                "schema": server.schema,
+                "ldap_schema": server.ldap_schema,
                 # GLAuth rejects LDAP write operations even when proxying an upstream server.
                 "read_only": True,
                 "user_filter": server.user_filter,
@@ -169,7 +169,7 @@ class LdapIntegration:
             }
 
         return {
-            "schema": "rfc2307",
+            "ldap_schema": "rfc2307",
             "read_only": True,
             "user_filter": "(accountStatus=active)",
             "user_search_bases": [self.base_dn],

@@ -552,7 +552,7 @@ class TestLdapIntegration:
             base_data = mgr.charm._ldap_integration.provider_base_data
 
         assert base_data.base_dn == "dc=example,dc=org"
-        assert base_data.schema == "rfc2307"
+        assert base_data.ldap_schema == "rfc2307"
         assert base_data.read_only is True
         assert base_data.user_filter == "(accountStatus=active)"
         assert base_data.user_search_bases == ["dc=example,dc=org"]
@@ -581,7 +581,7 @@ class TestLdapIntegration:
         assert data is not None
         assert data.base_dn == "dc=example,dc=org"
         assert data.bind_dn == "cn=binduser,ou=svcaccts,dc=example,dc=org"
-        assert data.schema == "rfc2307"
+        assert data.ldap_schema == "rfc2307"
         assert data.read_only is True
         assert data.user_filter == "(accountStatus=active)"
         assert data.user_search_bases == ["dc=example,dc=org"]
@@ -607,7 +607,7 @@ class TestLdapIntegration:
                 "bind_password_secret": LDAP_CLIENT_BIND_PASSWORD_SECRET_ID,
                 "auth_method": "simple",
                 "starttls": "True",
-                "schema": "ad",
+                "ldap_schema": "ad",
                 "read_only": "False",
                 "user_filter": "(objectClass=person)",
                 "user_search_bases": '["ou=users,dc=upstream,dc=com"]',
@@ -626,7 +626,7 @@ class TestLdapIntegration:
         with context(context.on.config_changed(), state) as mgr:
             base_data = mgr.charm._ldap_integration.provider_base_data
 
-        assert base_data.schema == "ad"
+        assert base_data.ldap_schema == "ad"
         assert base_data.read_only is True
         assert base_data.user_filter == "(objectClass=person)"
         assert base_data.user_search_bases == ["ou=users,dc=upstream,dc=com"]
@@ -652,7 +652,7 @@ class TestLdapIntegration:
                 "bind_password_secret": LDAP_CLIENT_BIND_PASSWORD_SECRET_ID,
                 "auth_method": "simple",
                 "starttls": "True",
-                "schema": "ad",
+                "ldap_schema": "ad",
                 "read_only": "False",
                 "user_filter": "(objectClass=person)",
                 "user_search_bases": '["ou=users,dc=upstream,dc=com"]',
@@ -673,7 +673,7 @@ class TestLdapIntegration:
             data = mgr.charm._ldap_integration.provider_data
 
         assert data is not None
-        assert data.schema == "ad"
+        assert data.ldap_schema == "ad"
         assert data.read_only is True
         assert data.user_filter == "(objectClass=person)"
         assert data.user_search_bases == ["ou=users,dc=upstream,dc=com"]
@@ -701,7 +701,7 @@ class TestLdapIntegration:
 
         assert data is not None
         for ldap_data in (base_data, data):
-            assert ldap_data.schema == "rfc2307bis"
+            assert ldap_data.ldap_schema == "rfc2307bis"
             assert ldap_data.read_only is True
             assert ldap_data.user_filter is None
             assert ldap_data.user_search_bases is None
@@ -729,7 +729,7 @@ class TestLdapIntegration:
                 "bind_password_secret": LDAP_CLIENT_BIND_PASSWORD_SECRET_ID,
                 "auth_method": "simple",
                 "starttls": "True",
-                "schema": "ad",
+                "ldap_schema": "ad",
                 "read_only": "False",
                 "user_name": "sAMAccountName",
             },
@@ -748,7 +748,7 @@ class TestLdapIntegration:
         out = context.run(context.on.relation_changed(upstream_relation), state)
 
         downstream_data = out.get_relation(downstream_relation.id).local_app_data
-        assert downstream_data["schema"] == "ad"
+        assert downstream_data["ldap_schema"] == "ad"
         assert downstream_data["read_only"] == "True"
         assert downstream_data["user_name"] == "sAMAccountName"
         assert "user_filter" not in downstream_data
@@ -765,7 +765,7 @@ class TestLdapIntegration:
     ) -> None:
         downstream_relation = Relation(
             "ldap",
-            local_app_data={"schema": "ad", "user_name": "sAMAccountName"},
+            local_app_data={"ldap_schema": "ad", "user_name": "sAMAccountName"},
         )
         state = create_state(
             relations=[
@@ -779,7 +779,7 @@ class TestLdapIntegration:
         out = context.run(context.on.relation_broken(ldap_client_relation_ready), state)
 
         downstream_data = out.get_relation(downstream_relation.id).local_app_data
-        assert downstream_data["schema"] == "rfc2307"
+        assert downstream_data["ldap_schema"] == "rfc2307"
         assert downstream_data["read_only"] == "True"
         assert downstream_data["user_name"] == "uid"
 
