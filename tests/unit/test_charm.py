@@ -848,3 +848,26 @@ class TestLdapIntegration:
         out = context.run(context.on.relation_changed(partial_db_relation), state)
 
         assert not out.get_relation(ldap_auxiliary_relation.id).local_app_data
+
+    def test_config_file_without_backends_omits_backend_blocks(
+        self,
+        context: Context,
+    ) -> None:
+        state = create_state()
+        with context(context.on.config_changed(), state) as mgr:
+            rendered = mgr.charm.config_file.render()
+
+        assert "[[backends]]" not in rendered
+
+    @pytest.mark.parametrize("cm_result", [None, MagicMock(data=None), MagicMock(data={})])
+    def test_fetch_cm_raises_when_config_missing(
+        self,
+        context: Context,
+        mocked_configmap: MagicMock,
+        cm_result: MagicMock | None,
+    ) -> None:
+        mocked_configmap.get.return_value = cm_result
+        state = create_state()
+        with context(context.on.config_changed(), state) as mgr:
+            with pytest.raises(KubernetesResourceError):
+                mgr.charm.fetch_cm()
