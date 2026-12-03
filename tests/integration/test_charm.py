@@ -44,7 +44,7 @@ def test_build_and_deploy(juju: jubilant.Juju, local_charm: Path) -> None:
     )
     juju.deploy(
         CERTIFICATE_PROVIDER_APP,
-        channel="latest/stable",
+        channel="1/stable",
         trust=True,
     )
     juju.deploy(
