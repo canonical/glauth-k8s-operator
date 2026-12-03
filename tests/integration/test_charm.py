@@ -426,9 +426,12 @@ class GlauthClientTestSuite:
 
     @pytest.mark.teardown
     def test_remove_client_app(self, juju: jubilant.Juju, ldap_client_app_name: str) -> None:
-        juju.remove_application(ldap_client_app_name, force=True)
+        juju.remove_application(ldap_client_app_name)
         juju.wait(
-            ready=all_active(GLAUTH_APP),
+            ready=and_(
+                all_active(GLAUTH_APP),
+                lambda status: ldap_client_app_name not in status.apps,
+            ),
             timeout=5 * 60,
         )
 
