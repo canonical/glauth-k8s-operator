@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.1](https://github.com/canonical/glauth-k8s-operator/compare/v1.4.0...v1.4.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** remove stray backslashes from paths-ignore in ci.yaml ([2613ac4](https://github.com/canonical/glauth-k8s-operator/commit/2613ac4c38abf383930228b979ac367f0e4bd1fa))
+* **ci:** remove stray backslashes from paths-ignore in ci.yaml ([#386](https://github.com/canonical/glauth-k8s-operator/issues/386)) ([c49c496](https://github.com/canonical/glauth-k8s-operator/commit/c49c4969a837226c3b55ba9bbe7c1801d0b01d3a))
+* **deps:** update dependency pydantic to ~=2.14.0 ([a212865](https://github.com/canonical/glauth-k8s-operator/commit/a2128658451f7b8ea49c8f0062a0c77ba149d7c2))
+* **deps:** update dependency pydantic to ~=2.14.0 ([#341](https://github.com/canonical/glauth-k8s-operator/issues/341)) ([0a97190](https://github.com/canonical/glauth-k8s-operator/commit/0a9719046bdd0cb2ea0df58c7596ec0fd6f7f4c4))
+* **deps:** update dependency tenacity to ~=9.2.1 ([a444d79](https://github.com/canonical/glauth-k8s-operator/commit/a444d79ee5611f2acf8241cd0a062b1e462c736b))
+* **deps:** update dependency tenacity to ~=9.2.1 ([#339](https://github.com/canonical/glauth-k8s-operator/issues/339)) ([4b33ff5](https://github.com/canonical/glauth-k8s-operator/commit/4b33ff5893f150b1b7d9f80d5bdbf6aebdd0c7af))
+
 ## [1.4.0](https://github.com/canonical/glauth-k8s-operator/compare/v1.3.3...v1.4.0) (2026-07-31)
 
 
