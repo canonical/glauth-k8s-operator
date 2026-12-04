@@ -168,14 +168,15 @@ class LdapIntegration:
                 "group_member": server.group_member,
             }
 
+        search_bases = [self.base_dn] if self.base_dn.strip() else None
         return {
             "ldap_schema": "rfc2307",
             "read_only": True,
             "user_filter": "(accountStatus=active)",
-            "user_search_bases": [self.base_dn],
+            "user_search_bases": search_bases,
             "user_object_class": "posixAccount",
             "user_name": "uid",
-            "group_search_bases": [self.base_dn],
+            "group_search_bases": search_bases,
             "group_object_class": "posixGroup",
             "group_name": "cn",
             "group_member": "memberUid",
