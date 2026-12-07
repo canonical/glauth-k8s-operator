@@ -139,8 +139,25 @@ class LdapIntegration:
         return [f"ldaps://{url}:{GLAUTH_LDAPS_PORT}"]
 
     @property
+    def _remote_ldap_server(self) -> Optional[LdapProviderData]:
+        ldap_config = LdapServerConfig.load(self._charm.ldap_requirer)
+        if ldap_config and ldap_config.ldap_server is not None:
+            return ldap_config.ldap_server
+        return None
+
+    @property
     def base_dn(self) -> str:
+        if server := self._remote_ldap_server:
+            return server.base_dn
         return str(self._charm.config.get("base_dn") or "")
+
+    @property
+    def bind_dn(self) -> str:
+        if server := self._remote_ldap_server:
+            return server.bind_dn
+        if not self._bind_account:
+            return ""
+        return f"cn={self._bind_account.cn},ou={self._bind_account.ou},{self.base_dn}"
 
     @property
     def starttls_enabled(self) -> bool:
@@ -151,9 +168,7 @@ class LdapIntegration:
         return bool(self._charm.config.get("ldaps_enabled", False))
 
     def _directory_metadata(self) -> dict[str, Any]:
-        ldap_config = LdapServerConfig.load(self._charm.ldap_requirer)
-        if ldap_config and ldap_config.ldap_server is not None:
-            server = ldap_config.ldap_server
+        if server := self._remote_ldap_server:
             return {
                 "ldap_schema": server.ldap_schema,
                 # GLAuth rejects LDAP write operations even when proxying an upstream server.
@@ -201,7 +216,7 @@ class LdapIntegration:
             urls=self.ldap_urls,
             ldaps_urls=self.ldaps_urls,
             base_dn=self.base_dn,
-            bind_dn=f"cn={self._bind_account.cn},ou={self._bind_account.ou},{self.base_dn}",
+            bind_dn=self.bind_dn,
             bind_password=self._bind_account.password,
             auth_method="simple",
             starttls=self.starttls_enabled,

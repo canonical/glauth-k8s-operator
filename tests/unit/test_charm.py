@@ -626,6 +626,7 @@ class TestLdapIntegration:
         with context(context.on.config_changed(), state) as mgr:
             base_data = mgr.charm._ldap_integration.provider_base_data
 
+        assert base_data.base_dn == "dc=upstream,dc=com"
         assert base_data.ldap_schema == "ad"
         assert base_data.read_only is True
         assert base_data.user_filter == "(objectClass=person)"
@@ -673,6 +674,8 @@ class TestLdapIntegration:
             data = mgr.charm._ldap_integration.provider_data
 
         assert data is not None
+        assert data.base_dn == "dc=upstream,dc=com"
+        assert data.bind_dn == "cn=proxy,ou=service,dc=upstream,dc=com"
         assert data.ldap_schema == "ad"
         assert data.read_only is True
         assert data.user_filter == "(objectClass=person)"
@@ -748,6 +751,7 @@ class TestLdapIntegration:
         out = context.run(context.on.relation_changed(upstream_relation), state)
 
         downstream_data = out.get_relation(downstream_relation.id).local_app_data
+        assert downstream_data["base_dn"] == "dc=upstream,dc=com"
         assert downstream_data["ldap_schema"] == "ad"
         assert downstream_data["read_only"] == "True"
         assert downstream_data["user_name"] == "sAMAccountName"
@@ -765,7 +769,11 @@ class TestLdapIntegration:
     ) -> None:
         downstream_relation = Relation(
             "ldap",
-            local_app_data={"ldap_schema": "ad", "user_name": "sAMAccountName"},
+            local_app_data={
+                "base_dn": "dc=upstream,dc=com",
+                "ldap_schema": "ad",
+                "user_name": "sAMAccountName",
+            },
         )
         state = create_state(
             relations=[
@@ -779,6 +787,7 @@ class TestLdapIntegration:
         out = context.run(context.on.relation_broken(ldap_client_relation_ready), state)
 
         downstream_data = out.get_relation(downstream_relation.id).local_app_data
+        assert downstream_data["base_dn"] == "dc=glauth,dc=com"
         assert downstream_data["ldap_schema"] == "rfc2307"
         assert downstream_data["read_only"] == "True"
         assert downstream_data["user_name"] == "uid"
