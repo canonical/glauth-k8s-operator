@@ -8,15 +8,9 @@ on:
      - "main"
      - "release-**"
      - "track/**"
-     paths-ignore:
-     - "terraform/**"
-     - "openspec/**"
    pull_request:
      branches:
      - "*"
-     paths-ignore:
-     - "terraform/**"
-     - "openspec/**"
 
 jobs:
   tests:
@@ -29,3 +23,5 @@ jobs:
       tox-integration-test-targets: "build-prerequisites,integration"
       base: "26.04"
       k8s-channel: "1.35-strict/stable"
+      juju-channels: '["3.6/stable", "4.0/stable"]'
+      filters: '["**", "!openspec/**", "!terraform/**"]'
