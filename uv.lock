@@ -239,15 +239,15 @@ wheels = [
 
 [[package]]
 name = "charmlibs-interfaces-ldap"
-version = "1.1.0"
+version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ops" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/12/d8/0c6488839e95ca112d619160f9bf24baf2408f6e847acfae4a88f58daf92/charmlibs_interfaces_ldap-1.1.0.tar.gz", hash = "sha256:07b519a4740d4009c664caefd873f4363e987ad2d48287a0537db3b9a00c126f", size = 31185, upload-time = "2026-09-11T09:38:48.537Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/00/c0fb368c7990ed0b68c4a879fb54bb4ab5e6aaa38151f40b50dd5c481d0f/charmlibs_interfaces_ldap-1.2.0.tar.gz", hash = "sha256:d2287248c7b00eba25b0260f7cfc0b3788e9526f189e5c0b116c22b0241cd5b2", size = 33961, upload-time = "2026-12-04T11:56:07.056Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/44/e7/4e88c9254b6fa29f13089d54e1b3044054e2da231eda700cbd907f923636/charmlibs_interfaces_ldap-1.1.0-py3-none-any.whl", hash = "sha256:aa7e5f590ef95d78eb8f7abeb4d1a186da8a9a92b3700fe52909a6d3b97a0fe1", size = 7458, upload-time = "2026-09-11T09:38:47.435Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/cf/a057b7788f63504729b0058478f47a477186a7ed9a3087640411d9262168/charmlibs_interfaces_ldap-1.2.0-py3-none-any.whl", hash = "sha256:ed834931b56514960c964c00a956cfe3b544f2c8e145352922a7528c18b84b7e", size = 7932, upload-time = "2026-12-04T11:56:06.173Z" },
 ]
 
 [[package]]
@@ -782,7 +782,7 @@ unit = [
 
 [package.metadata]
 requires-dist = [
-    { name = "charmlibs-interfaces-ldap", specifier = "~=1.1.0" },
+    { name = "charmlibs-interfaces-ldap", specifier = "~=1.2.0" },
     { name = "cosl" },
     { name = "cryptography" },
     { name = "jinja2" },
