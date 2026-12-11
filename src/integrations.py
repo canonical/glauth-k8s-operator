@@ -8,7 +8,7 @@ import subprocess
 from contextlib import suppress
 from dataclasses import dataclass
 from secrets import token_hex
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from charmlibs.interfaces.ldap import LdapProviderBaseData, LdapProviderData
 from charms.certificate_transfer_interface.v0.certificate_transfer import (
@@ -139,16 +139,63 @@ class LdapIntegration:
         return [f"ldaps://{url}:{GLAUTH_LDAPS_PORT}"]
 
     @property
+    def _remote_ldap_server(self) -> Optional[LdapProviderData]:
+        ldap_config = LdapServerConfig.load(self._charm.ldap_requirer)
+        if ldap_config and ldap_config.ldap_server is not None:
+            return ldap_config.ldap_server
+        return None
+
+    @property
     def base_dn(self) -> str:
-        return self._charm.config.get("base_dn")
+        if server := self._remote_ldap_server:
+            return server.base_dn
+        return str(self._charm.config.get("base_dn") or "")
+
+    @property
+    def bind_dn(self) -> str:
+        if server := self._remote_ldap_server:
+            return server.bind_dn
+        if not self._bind_account:
+            return ""
+        return f"cn={self._bind_account.cn},ou={self._bind_account.ou},{self.base_dn}"
 
     @property
     def starttls_enabled(self) -> bool:
-        return self._charm.config.get("starttls_enabled", True)
+        return bool(self._charm.config.get("starttls_enabled", True))
 
     @property
     def ldaps_enabled(self) -> bool:
-        return self._charm.config.get("ldaps_enabled", False)
+        return bool(self._charm.config.get("ldaps_enabled", False))
+
+    def _directory_metadata(self) -> dict[str, Any]:
+        if server := self._remote_ldap_server:
+            return {
+                "ldap_schema": server.ldap_schema,
+                # GLAuth rejects LDAP write operations even when proxying an upstream server.
+                "read_only": True,
+                "user_filter": server.user_filter,
+                "user_search_bases": server.user_search_bases,
+                "user_object_class": server.user_object_class,
+                "user_name": server.user_name,
+                "group_search_bases": server.group_search_bases,
+                "group_object_class": server.group_object_class,
+                "group_name": server.group_name,
+                "group_member": server.group_member,
+            }
+
+        search_bases = [self.base_dn] if self.base_dn.strip() else None
+        return {
+            "ldap_schema": "rfc2307",
+            "read_only": True,
+            "user_filter": "(accountStatus=active)",
+            "user_search_bases": search_bases,
+            "user_object_class": "posixAccount",
+            "user_name": "uid",
+            "group_search_bases": search_bases,
+            "group_object_class": "posixGroup",
+            "group_name": "cn",
+            "group_member": "memberUid",
+        }
 
     @property
     def provider_base_data(self) -> LdapProviderBaseData:
@@ -157,21 +204,23 @@ class LdapIntegration:
             ldaps_urls=self.ldaps_urls,
             base_dn=self.base_dn,
             starttls=self.starttls_enabled,
+            **self._directory_metadata(),
         )
 
     @property
     def provider_data(self) -> Optional[LdapProviderData]:
-        if not self._bind_account:
+        if not self._bind_account or self._bind_account.password is None:
             return None
 
         return LdapProviderData(
             urls=self.ldap_urls,
             ldaps_urls=self.ldaps_urls,
             base_dn=self.base_dn,
-            bind_dn=f"cn={self._bind_account.cn},ou={self._bind_account.ou},{self.base_dn}",
+            bind_dn=self.bind_dn,
             bind_password=self._bind_account.password,
             auth_method="simple",
             starttls=self.starttls_enabled,
+            **self._directory_metadata(),
         )
 
 
@@ -180,9 +229,16 @@ class AuxiliaryIntegration:
         self._charm = charm
 
     @property
-    def auxiliary_data(self) -> AuxiliaryData:
+    def auxiliary_data(self) -> Optional[AuxiliaryData]:
         if not (database_config := DatabaseConfig.load(self._charm.database_requirer)):
-            return AuxiliaryData()
+            return None
+        if not (
+            database_config.database
+            and database_config.endpoint
+            and database_config.username
+            and database_config.password
+        ):
+            return None
 
         return AuxiliaryData(
             database=database_config.database,

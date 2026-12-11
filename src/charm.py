@@ -14,6 +14,7 @@ from charmlibs.interfaces.ldap import (
     LdapReadyEvent,
     LdapRequestedEvent,
     LdapRequirer,
+    LdapUnavailableEvent,
 )
 from charms.data_platform_libs.v0.data_interfaces import (
     DatabaseCreatedEvent,
@@ -84,7 +85,7 @@ from integrations import (
     CertificatesTransferIntegration,
     LdapIntegration,
 )
-from kubernetes_resource import ConfigMapResource, StatefulSetResource
+from kubernetes_resource import ConfigMapResource, KubernetesResourceError, StatefulSetResource
 from utils import (
     after_config_updated,
     backend_integration_not_exists,
@@ -156,6 +157,10 @@ class GLAuthCharm(CharmBase):
             self.ldap_requirer.on.ldap_ready,
             self._on_ldap_ready,
         )
+        self.framework.observe(
+            self.ldap_requirer.on.ldap_unavailable,
+            self._on_ldap_unavailable,
+        )
 
         self.auxiliary_provider = AuxiliaryProvider(self)
         self.framework.observe(
@@ -221,8 +226,8 @@ class GLAuthCharm(CharmBase):
 
         self.config_file = ConfigFile(
             ConfigFileData(
-                base_dn=self.config.get("base_dn"),
-                anonymousdse_enabled=self.config.get("anonymousdse_enabled"),
+                base_dn=str(self.config.get("base_dn") or ""),
+                anonymousdse_enabled=bool(self.config.get("anonymousdse_enabled", False)),
                 starttls_config=StartTLSConfig.load(self.config),
                 ldaps_config=LdapsConfig.load(self.config),
                 database_config=DatabaseConfig.load(self.database_requirer),
@@ -271,7 +276,10 @@ class GLAuthCharm(CharmBase):
         return self._stored.config_hash
 
     def fetch_cm(self) -> str:
-        return self._configmap.get().data["glauth.cfg"]
+        cm = self._configmap.get()
+        if not cm or not cm.data or "glauth.cfg" not in cm.data:
+            raise KubernetesResourceError(f"ConfigMap {self._configmap.name} missing glauth.cfg")
+        return cm.data["glauth.cfg"]
 
     @leader_unit
     def _update_cm(self) -> None:
@@ -324,16 +332,14 @@ class GLAuthCharm(CharmBase):
     def _on_database_created(self, event: DatabaseCreatedEvent) -> None:
         self.unit.status = MaintenanceStatus("Configuring resources")
         self._handle_event_update(event)
-        self.auxiliary_provider.update_relation_app_data(
-            data=self._auxiliary_integration.auxiliary_data,
-        )
+        if auxiliary_data := self._auxiliary_integration.auxiliary_data:
+            self.auxiliary_provider.update_relation_app_data(data=auxiliary_data)
 
     def _on_database_changed(self, event: DatabaseEndpointsChangedEvent) -> None:
         self.unit.status = MaintenanceStatus("Configuring resources")
         self._handle_event_update(event)
-        self.auxiliary_provider.update_relation_app_data(
-            data=self._auxiliary_integration.auxiliary_data,
-        )
+        if auxiliary_data := self._auxiliary_integration.auxiliary_data:
+            self.auxiliary_provider.update_relation_app_data(data=auxiliary_data)
 
     def _on_update_status(self, event: UpdateStatusEvent) -> None:
         self._handle_event_update(event)
@@ -374,22 +380,30 @@ class GLAuthCharm(CharmBase):
         self._ldap_integration.load_bind_account(
             requirer_data.user, requirer_data.group, event.relation.id
         )
-        if not self._ldap_integration.provider_data:
+        if not (provider_data := self._ldap_integration.provider_data):
             return
 
         self.ldap_provider.update_relations_app_data(
-            self._ldap_integration.provider_data,
+            provider_data,
             relation_id=event.relation.id,
         )
 
     def _on_ldap_ready(self, event: LdapReadyEvent) -> None:
         self._handle_event_update(event)
+        self.ldap_provider.update_relations_app_data(self._ldap_integration.provider_base_data)
+
+    def _on_ldap_unavailable(self, event: LdapUnavailableEvent) -> None:
+        self._handle_event_update(event)
+        self.ldap_provider.update_relations_app_data(self._ldap_integration.provider_base_data)
 
     @wait_when(database_not_ready)
     def _on_auxiliary_requested(self, event: AuxiliaryRequestedEvent) -> None:
+        if not (auxiliary_data := self._auxiliary_integration.auxiliary_data):
+            return
+
         self.auxiliary_provider.update_relation_app_data(
             relation_id=event.relation.id,
-            data=self._auxiliary_integration.auxiliary_data,
+            data=auxiliary_data,
         )
 
     @leader_unit

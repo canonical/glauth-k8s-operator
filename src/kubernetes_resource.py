@@ -5,7 +5,6 @@ import logging
 from typing import Optional
 
 from lightkube import Client
-from lightkube.core.client import AllNamespacedResource
 from lightkube.core.exceptions import ApiError
 from lightkube.models.meta_v1 import ObjectMeta
 from lightkube.resources.apps_v1 import StatefulSet
@@ -28,12 +27,13 @@ class ConfigMapResource:
     def name(self) -> str:
         return self._name
 
-    def get(self) -> AllNamespacedResource:
+    def get(self) -> Optional[ConfigMap]:
         try:
             cm = self._client.get(ConfigMap, self._name, namespace=self._client.namespace)
             return cm
         except ApiError as e:
             logging.error(f"Error fetching ConfigMap: {e}")
+            return None
 
     def create(self, data: Optional[dict] = None) -> None:
         if self.get():
@@ -86,12 +86,13 @@ class StatefulSetResource:
     def name(self) -> str:
         return self._name
 
-    def get(self) -> AllNamespacedResource:
+    def get(self) -> Optional[StatefulSet]:
         try:
             ss = self._client.get(StatefulSet, self._name, namespace=self._client.namespace)
             return ss
         except ApiError as e:
-            logging.error(f"Error fetching ConfigMap: {e}")
+            logging.error(f"Error fetching StatefulSet: {e}")
+            return None
 
     def patch(self, data: dict) -> None:
         try:

@@ -51,7 +51,7 @@ def integration_not_exists(integration_name: str) -> Condition:
 
 
 def tls_certificates_not_ready(charm: CharmBase) -> ConditionEvaluation:
-    not_exists = charm.config.get("starttls_enabled", True) and not (
+    not_exists = bool(charm.config.get("starttls_enabled", True)) and not (
         charm._container.exists(SERVER_KEY) and charm._container.exists(SERVER_CERT)
     )
     return not_exists, ("Missing TLS certificate and private key" if not_exists else "")
